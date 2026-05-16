@@ -1,0 +1,81 @@
+package com.example.demo;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.ArrayList;
+import java.util.List;
+
+@SpringBootApplication
+@RestController
+@RequestMapping("/students")
+public class StudentAppApplication {
+
+    List<Student> students = new ArrayList<>();
+
+    public static void main(String[] args) {
+        SpringApplication.run(StudentAppApplication.class, args);
+    }
+
+    // CREATE
+    @PostMapping
+    public Student addStudent(@RequestBody Student student) {
+        students.add(student);
+        return student;
+    }
+
+    // READ
+    @GetMapping
+    public List<Student> getStudents() {
+        return students;
+    }
+
+    // UPDATE
+    @PutMapping("/{id}")
+    public Student updateStudent(@PathVariable int id, @RequestBody Student updatedStudent) {
+        for (Student student : students) {
+            if (student.getId() == id) {
+                student.setName(updatedStudent.getName());
+                return student;
+            }
+        }
+        return null;
+    }
+
+    // DELETE
+    @DeleteMapping("/{id}")
+    public String deleteStudent(@PathVariable int id) {
+        students.removeIf(student -> student.getId() == id);
+        return "Student deleted successfully";
+    }
+
+    static class Student {
+        private int id;
+        private String name;
+
+        public Student() {
+        }
+
+        public Student(int id, String name) {
+            this.id = id;
+            this.name = name;
+        }
+
+        public int getId() {
+            return id;
+        }
+
+        public void setId(int id) {
+            this.id = id;
+        }
+
+        public String getName() {
+            return name;
+        }
+
+        public void setName(String name) {
+            this.name = name;
+        }
+    }
+}
